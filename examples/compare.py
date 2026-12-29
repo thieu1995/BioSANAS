@@ -1,41 +1,59 @@
-"""Compare random, conventional PSO, PSO + GP and PSO + RF at equal real cost limits."""
+"""Compare random, conventional and two assisted workflows at equal real budgets."""
 
 from mealpy.swarm_based.PSO import OriginalPSO
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 
 from biosanas import ArchitectureSearch
+from biosanas.acquisitions import ExpectedImprovement
 from biosanas.evaluators import TorchEvaluator
 from biosanas.search_spaces import MLPSearchSpace
 from biosanas.surrogates import GaussianProcessSurrogate, RandomForestSurrogate
 
-X, y = load_iris(return_X_y=True)
-train, val, targets, labels = train_test_split(X, y, test_size=0.25, random_state=12, stratify=y)
-space = MLPSearchSpace((1, 2), (8, 32))
-pso = OriginalPSO(epoch=2, pop_size=8)
-for name, optimizer, surrogate in [
-    ("Random", None, None),
-    ("PSO", pso, None),
-    ("PSO + GP", pso, GaussianProcessSurrogate(random_state=42)),
-    ("PSO + RF", pso, RandomForestSurrogate(n_estimators=16, random_state=42)),
-]:
-    nas = ArchitectureSearch(
-        space,
-        TorchEvaluator("classification", "CEL", epochs=4),
-        optimizer=optimizer,
-        surrogate=surrogate,
-        initial_design_size=3,
-        evaluation_budget=7,
-        evaluations_per_iteration=2,
-        seed=42,
+
+def main() -> None:
+    # Hold data, objective, training settings, representation and seed fixed.
+    # This demonstration compares validation curves. No test set is consulted.
+    X, y = load_iris(return_X_y=True)
+    X_train, X_val, y_train, y_val = train_test_split(
+        X, y, test_size=0.25, random_state=12, stratify=y
     )
-    nas.fit(train, targets, val, labels)
-    print(
-        name,
-        "best validation CEL",
-        nas.best_score_,
-        "attempts",
-        len(nas.history_),
-        "convergence",
-        [r.best_so_far for r in nas.history_],
-    )
+    space = MLPSearchSpace((1, 2), (8, 32))
+    pso = OriginalPSO(epoch=2, pop_size=8)
+    budget = 10
+    methods = [
+        ("Random", None, None),
+        ("PSO", pso, None),
+        ("PSO + GP", pso, GaussianProcessSurrogate(random_state=42)),
+        ("PSO + RF", pso, RandomForestSurrogate(n_estimators=24, random_state=42)),
+    ]
+
+    print("method       real   predicted   best CEL   parameters   seconds")
+    for name, optimizer, surrogate in methods:
+        # A fresh evaluator and archive isolate each experiment. For assisted
+        # methods the first four observations count toward the ten total attempts.
+        search = ArchitectureSearch(
+            space,
+            TorchEvaluator("classification", "CEL", epochs=4, device="cpu"),
+            optimizer=optimizer,
+            surrogate=surrogate,
+            acquisition=ExpectedImprovement() if surrogate else None,
+            initial_design_size=4,
+            evaluation_budget=budget,
+            evaluations_per_iteration=2,
+            seed=42,
+        ).fit(X_train, y_train, X_val, y_val)
+        result = search.get_results()
+        counts = result["counts"]
+        assert counts["attempts"] == budget
+        print(
+            f"{name:10} {counts['attempts']:6} {counts['surrogate_predictions']:11} "
+            f"{search.best_score_:10.4f} {result['best']['parameters']:12} {result['runtime_seconds']:9.3f}"
+        )
+        # The x-axis is attempted training runs. Lower cross-entropy is better.
+        print("  best so far", [round(r.best_so_far, 4) for r in search.history_])
+    # For conclusions about efficiency use repeated paired trials in benchmarks/run.py.
+
+
+if __name__ == "__main__":
+    main()

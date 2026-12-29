@@ -182,11 +182,22 @@ to atomically replace a local checkpoint after each completed round. You can
 also call `nas.save_checkpoint("run.pkl")` after a run.
 
 ```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
 from biosanas import ArchitectureSearch
+from biosanas.evaluators import TorchEvaluator
+from biosanas.search_spaces import MLPSearchSpace
 
-continued = ArchitectureSearch.resume(
-    "run.pkl", evaluation_budget=100, checkpoint_path="continued.pkl"
+X, y = load_iris(return_X_y=True)
+train, val, y_train, y_val = train_test_split(X, y, stratify=y, random_state=5)
+search = ArchitectureSearch(
+    MLPSearchSpace(), TorchEvaluator("classification", epochs=1, device="cpu"), evaluation_budget=2
 )
+search.fit(train, y_train, val, y_val, checkpoint_path="run.pkl")
+continued = ArchitectureSearch.resume(
+    "run.pkl", evaluation_budget=3, checkpoint_path="continued.pkl"
+)
+assert len(continued.history_) == 3
 ```
 
 A checkpoint includes the prepared data, archive, RNG state, serialized

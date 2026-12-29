@@ -2,36 +2,50 @@
 
 **Bio-inspired Surrogate-Assisted Neural Architecture Search**
 
-BioSANAS is a Python framework for single-objective neural architecture search.
-Its goal is to spend fewer expensive network training runs on the way to a good
-validation score. A surrogate can screen many designs cheaply. Only a real
-evaluation can change the incumbent.
+[![CI](https://github.com/thieu1995/BioSANAS/actions/workflows/ci.yml/badge.svg)](https://github.com/thieu1995/BioSANAS/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/biosanas.svg)](https://pypi.org/project/biosanas/)
+[![Python](https://img.shields.io/pypi/pyversions/biosanas.svg)](https://pypi.org/project/biosanas/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/thieu1995/BioSANAS/blob/main/LICENSE)
 
-Version 0.1 provides a PyTorch MLP backend for numeric tabular data, binary and
-multiclass classification, and single-output regression. The engine also accepts
-independent search spaces, evaluators and optimizers. It makes no assumption
-about network topology or a specific deep learning backend.
+[User guide](https://github.com/thieu1995/BioSANAS/blob/main/docs/README.md) ·
+[API reference](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/README.md) ·
+[Examples](https://github.com/thieu1995/BioSANAS/tree/main/examples) ·
+[Benchmarks](https://github.com/thieu1995/BioSANAS/blob/main/docs/experiments.md) ·
+[Releases](https://github.com/thieu1995/BioSANAS/releases) ·
+[Issues](https://github.com/thieu1995/BioSANAS/issues)
 
-## Installation
+BioSANAS searches for neural architectures under a limit on training runs.
+A surrogate learns from real validation scores and screens new designs before
+you train them. Only a trained and evaluated architecture can win.
 
-Use Python 3.10 or newer. From a checkout, install the package in a virtual
-environment.
+Version **0.1.0** provides a PyTorch MLP backend for numeric tabular features,
+binary or multiclass classification and single-output regression. The search
+engine also supports [custom spaces and evaluators](https://github.com/thieu1995/BioSANAS/blob/main/docs/extensions.md).
+
+## Install
+
+Use a virtual environment with Python 3.10 or later. For a particular GPU
+runtime, install the appropriate [PyTorch build](https://pytorch.org/get-started/locally/)
+first. Every example below runs on CPU with local data.
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install biosanas==0.1.0
 ```
 
-For use without development tools run `python -m pip install .`. Install a
-PyTorch distribution appropriate for your system before BioSANAS if you need
-a specific CUDA runtime. Use `device="cpu"`, `"cuda"` or `"auto"` (CUDA when
-available, CPU otherwise). GPU visibility is controlled by the environment.
+To run the scripts or contribute from source, use the repository checkout.
 
-## Quick start
+```sh
+git clone https://github.com/thieu1995/BioSANAS.git
+cd BioSANAS
+python -m pip install -e ".[dev]"
+python examples/classification.py
+```
 
-This small run optimizes validation accuracy and reports cross-entropy. The
-test split stays outside the search. No example requires a dataset download.
+## Find a classifier in eight training attempts
+
+This example reserves a test split before the search. The first four training
+runs initialize the Gaussian process. Two rounds can then train two proposals
+each. PSO evaluates the inexpensive acquisition function inside each round.
 
 ```python
 from mealpy.swarm_based.PSO import OriginalPSO
@@ -42,128 +56,227 @@ from biosanas import ArchitectureSearch
 from biosanas.acquisitions import ExpectedImprovement
 from biosanas.evaluators import TorchEvaluator
 from biosanas.search_spaces import MLPSearchSpace
+from biosanas.strategies import AcquisitionSelection
 from biosanas.surrogates import GaussianProcessSurrogate
 
 X, y = load_breast_cancer(return_X_y=True)
-X, X_test, y, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=7)
-X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.25, stratify=y, random_state=8)
+X_dev, X_test, y_dev, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=7)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_dev, y_dev, test_size=0.25, stratify=y_dev, random_state=9
+)
 
-nas = ArchitectureSearch(
-    search_space=MLPSearchSpace(
-        n_hidden_layers=(1, 3),
-        hidden_units=(8, 64),
-        activations=["relu", "gelu", "tanh"],
-        dropout=(0.0, 0.4),
-        batch_normalization=True,
-    ),
-    evaluator=TorchEvaluator(
-        task="classification",
-        metric="Accuracy",
-        reporting_metrics=["CEL"],
-        epochs=5,
-        device="auto",
-    ),
+# Choose the range of architectures. Each active layer gets its own settings.
+space = MLPSearchSpace(
+    n_hidden_layers=(1, 3),
+    hidden_units=(8, 64),
+    activations=("relu", "gelu"),
+    dropout=(0.0, 0.3),
+    batch_normalization=True,
+)
+# Validation accuracy selects the winner. AUC and cross-entropy are reported separately.
+evaluator = TorchEvaluator(
+    "classification",
+    metric="Accuracy",
+    reporting_metrics=["AUC", "CEL"],
+    epochs=6,
+    patience=2,
+    device="cpu",
+)
+search = ArchitectureSearch(
+    space,
+    evaluator,
     optimizer=OriginalPSO(epoch=3, pop_size=8),
-    surrogate=GaussianProcessSurrogate(),
+    surrogate=GaussianProcessSurrogate(random_state=42),
     acquisition=ExpectedImprovement(xi=0.01),
+    selection_strategy=AcquisitionSelection(),
     initial_design_size=4,
-    evaluation_budget=10,
     evaluations_per_iteration=2,
+    evaluation_budget=8,
     seed=42,
-).fit(X_train, y_train, X_val, y_val)
-
-print(nas.best_architecture_, nas.best_score_)
-print(nas.get_results()["counts"])
-print(nas.evaluate(X_test, y_test))
-nas.export_results("search.json")
-nas.export_results("history.csv")
-nas.save("winner.pt")
+)
+search.fit(X_train, y_train, X_val, y_val)
+print("Validation accuracy", search.best_score_)
+print("Winning MLP", search.best_architecture_)
+print("Costs", search.get_results()["counts"])
 ```
 
-The saved model contains the originally selected weights, label order and
-training feature scaler. Restore it with
-`from biosanas.prediction import TorchPredictor` and
-`model = TorchPredictor.load("winner.pt")`. Call `model.predict(X)` for labels
-or scalar predictions. Classifiers also provide `model.predict_proba(X)` with
-columns ordered by `model.classes_`. The same prediction methods are available
-on the fitted search. No automatic retraining takes place. Budget any separate
-refit as a new experiment.
+For this configuration, expect eight attempts, two surrogate fits and up to
+64 PSO callbacks in the two rounds. Duplicate proposals can reduce the
+prediction count. A failed training attempt still uses one unit of budget.
+Read the [worked tutorial](https://github.com/thieu1995/BioSANAS/blob/main/docs/tutorial.md)
+for how to diagnose failures and interpret the archive.
 
-## Choosing a search method
+### Predict, evaluate and reload
 
-`ArchitectureSearch` infers the workflow from the supplied components. Reuse
-the same space, splits, training settings, objective and seed when comparing
-methods. Count attempted real evaluations on the horizontal axis of a
-convergence curve.
+Continue with the fitted `search` above. The saved predictor contains the
+winning weights, feature scaler and label order. No retraining takes place.
 
-| Arguments beyond space and evaluator | Method | What the optimizer sees |
+```python
+from biosanas.prediction import TorchPredictor
+
+# Inspect validation history before opening the test split.
+for record in search.history_:
+    print(record.iteration, record.score, record.best_so_far, record.error)
+
+search.export_results("search.json")  # Configuration, environment, counters and history
+search.export_results("history.csv")  # One row per real training attempt
+search.save("winner.pt")
+model = TorchPredictor.load("winner.pt")
+
+print("Test metrics", model.evaluate(X_test, y_test))
+print("Labels", model.predict(X_test[:3]))
+print("Column order", model.classes_)
+print("Probabilities", model.predict_proba(X_test[:3]))
+```
+
+## Choose a search method
+
+Omit the optimizer for random sampling. Supply an optimizer for conventional
+NAS and add a surrogate for assisted NAS. This example reuses the training and
+validation splits from the classifier above. Each search has its own archive.
+
+```python
+from biosanas.optimizers import MealpyAdapter
+
+# Pass a configured class, a MEALPY instance, or a factory that creates one.
+pso = MealpyAdapter(OriginalPSO, epoch=3, pop_size=8)
+random_search = ArchitectureSearch(space, evaluator, evaluation_budget=8, seed=42)
+conventional = ArchitectureSearch(space, evaluator, optimizer=pso, evaluation_budget=8, seed=42)
+
+for run in (random_search, conventional):
+    run.fit(X_train, y_train, X_val, y_val)
+
+for run in (random_search, conventional, search):
+    counts = run.get_results()["counts"]
+    print(run.method, run.best_score_, counts["attempts"], counts["surrogate_predictions"])
+```
+
+| Method | How a proposal gets evaluated | Runnable comparison |
 | --- | --- | --- |
-| None | Random search | Independent draws from the space |
-| `optimizer=...` | Conventional NAS | Signed real validation scores, cached by architecture |
-| `optimizer=..., surrogate=...` | Surrogate-assisted NAS | A cheap acquisition cost after a random initial design |
+| Random | Draw and train a new architecture | [Four matched runs](https://github.com/thieu1995/BioSANAS/blob/main/examples/compare.py) |
+| Conventional | MEALPY minimizes the signed real score, reusing cached evaluations | [Instance, class and factory](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_optimizer.py) |
+| Assisted | Each round fits to the successful archive, runs a fresh MEALPY solve and trains selected proposals | [Classification walkthrough](https://github.com/thieu1995/BioSANAS/blob/main/examples/classification.py) |
 
-For conventional NAS, each new valid proposal triggers training until a limit
-is reached. For assisted NAS, each round fits a surrogate to the successful
-archive, runs a fresh optimizer against that surrogate, and selects a batch
-of previously unseen architectures for training. Each round starts a new
-population. There is no population transfer between objective functions.
-See the [algorithm and accounting guide](docs/method.md) for the exact rules.
+## Switch to regression and a random forest
 
-### Components
+This independent example minimizes RMSE. The lower confidence bound favors
+promising or uncertain designs. The diversity strategy chooses distinct
+feature vectors within each batch. Forest spread is a measure of tree
+disagreement and has no guarantee of calibrated posterior uncertainty.
 
-| Component | Responsibility |
+```python
+from mealpy.swarm_based.GWO import OriginalGWO
+from sklearn.datasets import make_regression
+from sklearn.model_selection import train_test_split
+
+from biosanas import ArchitectureSearch
+from biosanas.acquisitions import LowerConfidenceBound
+from biosanas.evaluators import TorchEvaluator
+from biosanas.search_spaces import MLPSearchSpace
+from biosanas.strategies import DiverseSelection
+from biosanas.surrogates import RandomForestSurrogate
+
+X, y = make_regression(n_samples=240, n_features=5, noise=1, random_state=43)
+# Measure the target in hundreds of its original units.
+train, val, targets, actual = train_test_split(X, y / 100, test_size=0.25, random_state=7)
+regressor = ArchitectureSearch(
+    MLPSearchSpace((1, 2), (8, 32)),
+    TorchEvaluator(
+        "regression",
+        "RMSE",
+        reporting_metrics=["MAE", "R2"],
+        epochs=8,
+        learning_rate=0.01,
+        device="cpu",
+    ),
+    optimizer=OriginalGWO(epoch=3, pop_size=8),
+    surrogate=RandomForestSurrogate(n_estimators=24, random_state=42),
+    acquisition=LowerConfidenceBound(kappa=1.5),
+    selection_strategy=DiverseSelection(),
+    initial_design_size=3,
+    evaluation_budget=7,
+    evaluations_per_iteration=2,
+).fit(train, targets, val, actual)
+print("Validation RMSE", regressor.best_score_)
+print("Predictions in original units", 100 * regressor.predict(val[:3]))
+```
+
+## Inspect the classes directly
+
+You can build an MLP or fit a surrogate independently of the optimizer. The
+unit-cube representation serves MEALPY. The feature vector uses activity masks
+and one-hot activations for surrogate training.
+
+```python
+import numpy as np
+
+from biosanas.acquisitions import ProbabilityImprovement
+from biosanas.architectures import MLPBuilder, TaskConfig
+from biosanas.search_spaces import MLP, Layer, MLPSearchSpace
+from biosanas.surrogates import GaussianProcessSurrogate
+
+domain = MLPSearchSpace(n_hidden_layers=(1, 3), hidden_units=(8, 64))
+spec = MLP((Layer(32, "gelu", dropout=0.2, batch_norm=True), Layer(16, "relu")))
+assert domain.decode(domain.encode(spec)) == spec
+network = MLPBuilder().build(spec, TaskConfig(input_dim=5, n_classes=3))
+print(network)  # The final linear layer returns three raw logits.
+
+# Use three illustrative measured losses to inspect a single candidate.
+observed = domain.sample(3, np.random.default_rng(42))
+features = np.stack([domain.features(a) for a in observed])
+losses = np.array([0.38, 0.29, 0.34])
+gp = GaussianProcessSurrogate().fit(features, losses)
+mu, sigma = gp.predict(domain.features(spec)[None, :], return_std=True)
+cost = ProbabilityImprovement(xi=0.01)(mu[0], sigma[0], losses.min())
+print("Predicted loss", mu[0], "uncertainty", sigma[0], "PI cost", cost)
+```
+
+### API by task
+
+| Task | Classes and methods |
 | --- | --- |
-| `biosanas.core` | Budget, archive, candidate evaluation, search loops, results and checkpoints |
-| `biosanas.search_spaces` | Variable depth and per-layer width, activation, dropout and batch normalization |
-| `biosanas.architectures` | Build PyTorch modules from the architecture and dataset dimensions |
-| `biosanas.evaluators` and `biosanas.metrics` | Train, validate and score via Permetrics |
-| `biosanas.optimizers` | Adapt a compatible MEALPY instance, class or factory to serial bounded minimization |
-| `biosanas.surrogates` | Gaussian process regression or random forest regression via scikit-learn |
-| `biosanas.acquisitions` | Predicted fitness, expected improvement, probability of improvement and confidence bounds |
-| `biosanas.strategies` | Rank by acquisition, mean loss, uncertainty or within-batch diversity |
+| Configure a run and inspect results | [ArchitectureSearch, EvaluationArchive, Record, Budget](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/search.md) |
+| Sample, encode or build a network | [MLPSearchSpace, MLP, Layer, MLPBuilder, TaskConfig](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/architectures.md) |
+| Train, score and predict | [TorchEvaluator, PermetricsAdapter, Evaluation, TorchPredictor](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/evaluation.md) |
+| Configure MEALPY or a surrogate | [MealpyAdapter, GaussianProcessSurrogate, RandomForestSurrogate](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/optimization.md) |
+| Rank and select proposals | [Predicted fitness, EI, PI, LCB, UCB and four selectors](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/selection.md) |
+| Define new components | [Seven extension contracts](https://github.com/thieu1995/BioSANAS/blob/main/docs/extensions.md) |
 
-The default acquisition is `ExpectedImprovement()`. Forest uncertainty is a
-heuristic estimate from tree disagreement. When using a deterministic
-surrogate, pass `PredictedFitness()` and a selection strategy that does not
-require uncertainty. `LowerConfidenceBound` is for minimizing metrics and
-`UpperConfidenceBound` for maximizing metrics.
-
-MEALPY supplies the optimization algorithms. A configured instance such as
-`OriginalPSO(epoch=5, pop_size=10)`, an optimizer class, or a zero-argument
-factory is accepted. For explicit class arguments use
-`MealpyAdapter(OriginalPSO, epoch=5, pop_size=10)`. See
-[optimizer requirements and custom components](docs/extensions.md).
+The optimizer backend is [MEALPY](https://github.com/thieu1995/mealpy).
+[Permetrics](https://github.com/thieu1995/permetrics) computes the configured
+metrics. [scikit-learn](https://scikit-learn.org/) supplies preprocessing,
+Gaussian processes and random forests.
 
 ### Validation metrics
 
-`TorchEvaluator` accepts one `metric` and a separate sequence of
-`reporting_metrics`. Permetrics supplies all metric implementations and their
-directions. Names are case-insensitive. Results use the canonical short codes.
-
-| Inputs | Maximize | Minimize |
+| Input | Maximize | Minimize |
 | --- | --- | --- |
-| Predicted class labels | AS (accuracy), BAS, PS, RS, F1S, MCC, CKS | HML |
-| Class probabilities | AUC | CEL (cross-entropy), BSL |
-| Real-valued predictions | R2, EVS | MAE, MSE, RMSE, ME, SMAPE |
+| Class labels | AS (accuracy), BAS, PS, RS, F1S, MCC, CKS | HML |
+| Probabilities | AUC | CEL (cross-entropy), BSL |
+| Real values | R2, EVS | MAE, MSE, RMSE, ME, SMAPE |
 
-Aliases include `Accuracy`, `ACC`, `F1`, `ROC-AUC` and `LogLoss`. Precision,
-recall and F1 use macro averaging. Probability metrics require every training
-class to occur in the split being scored. Regression defaults to RMSE,
-classification to accuracy. See [data, training and results](docs/method.md#training-and-inference).
+Names are case-insensitive. `Accuracy`, `ACC`, `F1`, `ROC-AUC` and `LogLoss`
+are recognized aliases. `reporting_metrics` never change the ranking.
+See [metric inputs and constraints](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/evaluation.md#permetricsadapter).
 
-## Examples and benchmarks
+## Runnable examples
 
-After installing, run any of these scripts from the checkout.
+Run these scripts from a checkout. Each script includes comments explaining
+what the main classes do and how to interpret their output.
 
-| Command | Demonstration |
+| Script | What you learn |
 | --- | --- |
-| `python examples/classification.py` | Binary prediction, test metrics and saved classifier |
-| `python examples/regression.py` | Regression with a forest, lower confidence bound and diverse batch |
-| `python examples/custom_optimizer.py` | A MEALPY class with parameters and a factory |
-| `python examples/compare.py` | Random and conventional NAS, plus a GP versus RF comparison on multiclass data |
-| `python examples/custom_space.py` | Independent integer design problem and evaluator without PyTorch |
+| [build_mlp.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/build_mlp.py) | Inspect encodings, inactive layers, logits and shapes |
+| [classification.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/classification.py) | Save, reload and test a binary classifier |
+| [multiclass.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/multiclass.py) | Train a fixed MLP and check probability metrics with string labels |
+| [regression.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/regression.py) | Minimize RMSE with GWO, a forest and a diverse batch |
+| [compare.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/compare.py) | Compare random, conventional, GP and RF runs under the same budget |
+| [custom_optimizer.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_optimizer.py) | Configure MEALPY in three ways and compare proposal order |
+| [model_management.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/model_management.py) | Call both surrogates, five acquisitions and four selectors directly |
+| [checkpoint.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/checkpoint.py) | Increase a budget at a completed batch and verify the original history |
+| [custom_space.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_space.py) | Implement a search space and evaluator without importing PyTorch |
 
-For an experiment with paired seeds and splits, select all three methods.
+## Reproducible experiments
 
 ```sh
 python benchmarks/run.py --dataset breast_cancer --method all \
@@ -171,42 +284,30 @@ python benchmarks/run.py --dataset breast_cancer --method all \
   --trials 2 --evaluation-budget 20 --seed 42 --device cpu --output-dir results
 ```
 
-Each trial writes split indices, seed information, environment versions,
-configuration, timings and convergence histories to its own directory.
-`--evaluate-test` scores winners after all requested searches. Keep the test
-split untouched during method development. See [benchmarking on local machines
-and SLURM](docs/experiments.md).
-
-## Reproducibility and extension
-
-Use explicit seeds and record package versions, device, data splits and
-configuration. PyTorch deterministic execution is enabled by default. Equal
-seeds do not guarantee bitwise equality across hardware or dependency versions.
-The CPU development environment used Python 3.12, MEALPY 3.1.0, Permetrics
-2.2.0, PyTorch 2.16.0 and scikit-learn 1.10.0.
-
-New architectures need a search space and a compatible builder/evaluator.
-The engine only handles canonical specifications and scalar observations.
-The [extension guide](docs/extensions.md) covers all seven component contracts.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and development setup.
+The [benchmark runner](https://github.com/thieu1995/BioSANAS/blob/main/benchmarks/run.py)
+records split indices, independent trial seeds, package versions, timings and
+best-so-far curves. Compare methods at the same real attempt counts. Reserve
+`--evaluate-test` for the final protocol. The [SLURM guide](https://github.com/thieu1995/BioSANAS/blob/main/docs/experiments.md)
+covers independent job arrays. Deterministic mode is enabled by default.
+Results may differ across devices, builds and package versions.
 
 ## Scope and roadmap
 
-- Version 0.1 supports one objective, serial evaluations, numeric tabular
-  features and one target. Training settings are fixed per evaluator. Only
-  the MLP backend ships with built-in model serialization.
-- Searches cache failed and successful attempts. Repeated trials run as separate
-  searches. Random and assisted searches can checkpoint at completed rounds.
-  Conventional MEALPY population resumption is unsupported.
-- A surrogate can add overhead or select poor candidates. Estimate the
-  benefit empirically on your own tasks and budgets.
-- Future work includes adaptive model management, additional surrogates,
-  multiple objectives, variable fidelity, parallel evaluation and builders for
-  other network families such as convolutional, recurrent and transformer models.
+BioSANAS 0.1.0 evaluates one objective and one architecture at a time.
+Training settings stay fixed per evaluator. Only the MLP backend ships with
+model serialization. Recovery is supported between completed rounds for
+random and assisted searches. A conventional solve cannot resume its population.
+Surrogate overhead and noisy predictions can reduce the benefit of screening.
+See [the algorithm and its limits](https://github.com/thieu1995/BioSANAS/blob/main/docs/method.md).
 
-## License and citation
+Future work includes adaptive model management, additional surrogates,
+multiple objectives, variable fidelity, parallel evaluation and additional
+network families.
 
-BioSANAS is distributed under the [MIT license](LICENSE). When reporting an
-experiment, cite the software version with [CITATION.cff](CITATION.cff) and
-record the commit, optimizer class, metric and full trial settings. Credit
-MEALPY, Permetrics, PyTorch and scikit-learn as appropriate.
+## Contributing, license and citation
+
+Read the [contributor guide](https://github.com/thieu1995/BioSANAS/blob/main/CONTRIBUTING.md)
+and [changelog](https://github.com/thieu1995/BioSANAS/blob/main/CHANGELOG.md).
+BioSANAS is distributed under the [MIT license](https://github.com/thieu1995/BioSANAS/blob/main/LICENSE).
+Cite the software version with [CITATION.cff](https://github.com/thieu1995/BioSANAS/blob/main/CITATION.cff)
+and include your commit, optimizer, metric and trial settings in published experiments.

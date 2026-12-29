@@ -10,6 +10,14 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = ["neural architecture search", "surrogate optimization", "mealpy", "pytorch"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "mealpy>=3.1,<4",
     "permetrics>=2.2,<3",
@@ -18,6 +26,13 @@ dependencies = [
     "scikit-learn>=1.3",
     "torch>=2.2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/thieu1995/BioSANAS"
+Documentation = "https://github.com/thieu1995/BioSANAS/blob/main/docs/README.md"
+Source = "https://github.com/thieu1995/BioSANAS"
+Issues = "https://github.com/thieu1995/BioSANAS/issues"
+Changelog = "https://github.com/thieu1995/BioSANAS/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "build>=1"]
