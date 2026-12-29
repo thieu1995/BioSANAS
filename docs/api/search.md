@@ -1,18 +1,13 @@
 # Search and results
 
-[API index](README.md) · [Method](../method.md) · [Resume example](../../examples/checkpoint.py)
+[API index](README.md) · [Method](../method.md) · [Resume example](https://biosanas.readthedocs.io/en/latest/auto_examples/checkpoint.html)
 
 ## ArchitectureSearch
 
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.ArchitectureSearch.html)
+
 `biosanas.ArchitectureSearch` is the public orchestrator. Configure components
 before calling `fit`. The keyword-only arguments start after `evaluator`.
-
-```text
-ArchitectureSearch(search_space, evaluator, *, optimizer=None, surrogate=None,
-                   acquisition=None, selection_strategy=None, evaluation_budget=50,
-                   initial_design_size=5, evaluations_per_iteration=1,
-                   optimizer_budget=None, calls_per_iteration=1000, seed=42)
-```
 
 | Argument | Type and behavior |
 | --- | --- |
@@ -105,6 +100,8 @@ code. Recovery starts at the last completed round. See [recovery limits](../meth
 
 ## EvaluationArchive
 
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.core.EvaluationArchive.html)
+
 `biosanas.core.EvaluationArchive(direction)` indexes canonical architectures
 in insertion order. Choose `"min"` or `"max"`. Prefer reading `search.archive_`
 during analysis. Do not add predictions or edit the search's archive.
@@ -120,6 +117,8 @@ during analysis. Do not add predictions or edit the search's archive.
   or one failure string. Duplicate IDs and non-finite scores raise `ValueError`.
 
 ## architecture_id
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.core.architecture_id.html)
 
 `biosanas.core.architecture_id(architecture)` returns a stable digest of a
 canonical JSON-compatible specification. Canonicalize custom inputs first.
@@ -137,6 +136,8 @@ assert min(losses) == -continued.best_score_  # Accuracy is maximized.
 
 ## Record
 
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.core.Record.html)
+
 `biosanas.core.Record` describes one real attempt. The archive creates these
 records. Read field values with attribute syntax. JSON reports use the same keys.
 
@@ -151,6 +152,8 @@ records. Read field values with attribute syntax. JSON reports use the same keys
 | `parameters`, `epochs` | Optional trainable parameter count and epochs actually executed |
 
 ## Budget
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.core.Budget.html)
 
 `biosanas.core.Budget(evaluation_budget, optimizer_budget=None)` accounts for a
 single run. The engine owns it. For a custom loop `reserve()` charges an attempt

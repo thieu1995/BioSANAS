@@ -33,10 +33,13 @@ jobs:
               raise SystemExit("Release tag must equal v plus the stable project version")
           if f'version: "{version}"' not in Path("CITATION.cff").read_text().splitlines():
               raise SystemExit("Citation version does not match package metadata")
-          notes = Path("CHANGELOG.md").read_text().split("## ", 2)[1]
-          if not notes.startswith(version + " "):
-              raise SystemExit("The first changelog entry must match the release")
-          Path("release-notes.md").write_text(notes.split("\n", 1)[1].strip() + "\n")
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          sections = re.split(r"^## ", changelog, flags=re.MULTILINE)[1:]
+          latest = next((s for s in sections if re.match(r"[0-9]+\.", s)), "")
+          heading, _, notes = latest.partition("\n")
+          if not heading.startswith(version + " ") or not notes.strip():
+              raise SystemExit("The first versioned changelog entry must match the release and contain notes")
+          Path("release-notes.md").write_text(notes.strip() + "\n", encoding="utf-8")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

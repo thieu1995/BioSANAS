@@ -1,9 +1,10 @@
-# Python API reference
+# API recipes
 
-[Guide](../README.md) · [Tutorial](../tutorial.md) · [Examples](../../examples/README.md)
+[Generated API reference](https://biosanas.readthedocs.io/en/latest/reference.html) · [Guide](../README.md) · [Tutorial](../tutorial.md) · [Examples](https://biosanas.readthedocs.io/en/latest/auto_examples/index.html)
 
-Use these imports in BioSANAS 0.1.0. Each reference page includes constructor
-defaults, inputs, results, validation rules and executable Python examples.
+Use these imports in BioSANAS 0.1.0. These recipes cover inputs, outputs,
+validation rules and executable Python examples. Follow the signature links
+for defaults, methods and source code.
 Run blocks on the same page in order.
 
 | Module | Public objects |

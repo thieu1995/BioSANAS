@@ -31,10 +31,44 @@ with Python 3.10, 3.12 and 3.14. Each job exercises the tests, README Python
 blocks, API pages and every annotated script. Keep each page runnable from
 top to bottom. Add new examples to both README indexes.
 
+## Build and check the documentation
+
+Read the Docs uses `.readthedocs.yaml` and Python 3.12. To reproduce its
+HTML build, use a separate environment from the wheel tests. The documentation
+environment imports the scientific backends and mocks PyTorch for introspection.
+The test matrix executes the scripts with real PyTorch on CPU.
+
+```sh
+python3.12 -m venv .cache/docs-venv
+. .cache/docs-venv/bin/activate
+python -m pip install -r docs/requirements.txt
+python -m sphinx -W --keep-going -b html docs .cache/docs-html
+python docs/check_site.py .cache/docs-html
+python -m http.server --directory .cache/docs-html 8000
+```
+
+Open [the local site](http://localhost:8000/). Sphinx treats warnings as
+errors. To change the docs, edit the sources that feed each section.
+
+- **API** — Write NumPy-style docstrings on the implementation. Add each
+  public import path to `docs/reference.rst`. Autosummary creates one page
+  per object and autodoc reads the method signatures on every build.
+- **Guides** — Edit the Markdown pages under `docs/`. Add new pages to the
+  appropriate toctree in `docs/index.rst`. Keep fenced Python blocks executable
+  in page order.
+- **Gallery** — Save a standalone CPU script in `examples/` with an
+  underlined reStructuredText title and a short summary in its module
+  docstring. Use `# %%` before explanatory comment blocks to split the
+  notebook into cells. Sphinx-Gallery renders scripts without executing them.
+  Pytest runs each script separately. Link it in both README files.
+- **Output** — Keep generated pages out of Git. For a clean rebuild after
+  removing a page, start with a fresh checkout. Verify the latest hosted
+  build after merging to `main`.
+
 ## Maintainer release procedure
 
 1. Set the same stable version in pyproject.toml and CITATION.cff. Put the
-   matching dated entry first in CHANGELOG.md and update the installation
+   matching dated entry first among versioned headings in CHANGELOG.md and update the installation
    command in README.md. Merge the release PR after its checks pass.
 2. Before the first publication, configure a [PyPI pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
    for project `biosanas`, owner `thieu1995`, repository `BioSANAS`, workflow

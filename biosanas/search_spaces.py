@@ -15,7 +15,11 @@ ACTIVATIONS = ("relu", "gelu", "tanh", "silu", "sigmoid", "elu")
 
 @dataclass(frozen=True)
 class Layer:
-    """One active hidden layer."""
+    """One active hidden layer.
+
+    Choose a positive width in ``units`` and a supported ``activation``.
+    Batch normalization runs before activation. Dropout runs afterwards
+    with probability in [0, 1)."""
 
     units: int
     activation: str = "relu"
@@ -25,7 +29,10 @@ class Layer:
 
 @dataclass(frozen=True)
 class MLP:
-    """Canonical architecture, ordered from input to output."""
+    """Tuple of active hidden layers, ordered from input to output.
+
+    For example, ``MLP((Layer(32), Layer(16, "gelu")))`` specifies two
+    hidden layers. The builder infers the output layer from task metadata."""
 
     layers: tuple[Layer, ...]
 
@@ -54,7 +61,7 @@ class MLPSearchSpace(BaseSearchSpace):
     n_hidden_layers, hidden_units : pair of int
         Inclusive positive integer bounds.
     activations : sequence of str
-        Unique choices from ACTIVATIONS.
+        Unique choices from relu, gelu, tanh, silu, sigmoid and elu.
     dropout : pair of float
         Per-layer probability interval. Equal endpoints fix the rate.
     batch_normalization : bool
@@ -89,6 +96,7 @@ class MLPSearchSpace(BaseSearchSpace):
             self.size = sum(options**i for i in range(low, high + 1))
 
     def configuration(self) -> dict:
+        """Return the original search bounds and allowed categorical choices."""
         return {
             key: getattr(self, key)
             for key in (
@@ -101,6 +109,7 @@ class MLPSearchSpace(BaseSearchSpace):
         }
 
     def validate(self, architecture: MLP) -> None:
+        """Raise ``ValueError`` if any active layer or depth violates the bounds."""
         if not isinstance(architecture, MLP) or not isinstance(architecture.layers, tuple):
             raise ValueError("Expected MLP with a tuple of Layer specifications")
         if not self.n_hidden_layers[0] <= len(architecture.layers) <= self.n_hidden_layers[1]:
@@ -123,6 +132,7 @@ class MLPSearchSpace(BaseSearchSpace):
                 raise ValueError("Invalid batch normalization choice")
 
     def canonicalize(self, architecture: MLP) -> MLP:
+        """Validate and round dropout rates to twelve decimal places within bounds."""
         self.validate(architecture)
         lo, hi = self.dropout
         # Stabilize float encode/decode round trips at 12 decimal places.
@@ -139,6 +149,7 @@ class MLPSearchSpace(BaseSearchSpace):
         )
 
     def decode(self, solution: np.ndarray) -> MLP:
+        """Decode a unit vector, ignoring all blocks past the chosen depth."""
         x = np.asarray(solution, dtype=float)
         if x.shape != (self.dimensions,) or not np.all((x >= 0) & (x <= 1)):
             raise ValueError(f"Expected {self.dimensions} coordinates in [0, 1]")
@@ -157,6 +168,7 @@ class MLPSearchSpace(BaseSearchSpace):
         return self.canonicalize(MLP(tuple(layers)))
 
     def encode(self, architecture: MLP) -> np.ndarray:
+        """Map discrete choices to bin centers and zero all inactive layer blocks."""
         layers = self.canonicalize(architecture).layers
         x = np.zeros(self.dimensions)
         x[0] = (len(layers) - self.n_hidden_layers[0] + 0.5) / self._depths
@@ -171,7 +183,12 @@ class MLPSearchSpace(BaseSearchSpace):
         return x
 
     def features(self, architecture: MLP) -> np.ndarray:
-        """Use active masks, normalized width/dropout, BN and one-hot activations."""
+        """Return surrogate features with a separate block for each possible layer.
+
+        Each block contains an activity bit, encoded width and dropout,
+        a batch normalization bit and a one-hot activation vector. All entries
+        for an inactive layer are zero.
+        """
         x = self.encode(architecture)
         rows = np.zeros((self.n_hidden_layers[1], 4 + len(self.activations)))
         for i, layer in enumerate(architecture.layers):

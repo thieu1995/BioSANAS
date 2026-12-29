@@ -37,9 +37,11 @@ class _Regressor:
         return mean * self.scale_ + self.offset_, std * self.scale_
 
     def predict_uncertainty(self, X: np.ndarray) -> np.ndarray:
+        """Return one standard deviation per row, in signed objective units."""
         return self.predict(X, return_std=True)[1]
 
     def configuration(self) -> dict:
+        """Return preprocessing settings and the underlying estimator parameters."""
         return {
             "scale_features": self.scale_features,
             "normalize_y": self.normalize_y,
@@ -50,8 +52,20 @@ class _Regressor:
 class GaussianProcessSurrogate(_Regressor):
     """GPR with posterior standard deviation and configurable diagonal noise.
 
-    Pass extra keyword arguments to GaussianProcessRegressor. The default fixed
-    Matérn kernel avoids repeated hyperparameter optimization on small archives.
+    Parameters
+    ----------
+    scale_features : bool
+        Standardize feature columns using the current archive.
+    normalize_y : bool
+        Standardize signed losses for fitting and undo the scaling on prediction.
+    random_state : int
+        Random seed passed to scikit-learn.
+    alpha : float or array-like
+        Noise variance added to the diagonal of the training kernel matrix.
+    kernel : kernel object, optional
+        Defaults to a Matérn kernel with fixed length scale and nu of 2.5.
+    **kwargs
+        Additional arguments to ``GaussianProcessRegressor``.
     """
 
     def __init__(
@@ -76,9 +90,21 @@ class GaussianProcessSurrogate(_Regressor):
 
 
 class RandomForestSurrogate(_Regressor):
-    """Random forest with heuristic between-tree spread, not posterior uncertainty.
+    """Random forest with a heuristic estimate of uncertainty.
 
-    Additional keyword arguments are passed to RandomForestRegressor.
+    Parameters
+    ----------
+    n_estimators : int
+        At least two trees. The population standard deviation of tree
+        predictions measures disagreement and has no posterior calibration.
+    scale_features : bool
+        Standardize feature columns using the current archive.
+    normalize_y : bool
+        Standardize signed losses during fitting and restore original loss units.
+    random_state : int
+        Random seed passed to scikit-learn.
+    **kwargs
+        Additional arguments to ``RandomForestRegressor``.
     """
 
     def __init__(

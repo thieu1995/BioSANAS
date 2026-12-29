@@ -36,7 +36,12 @@ def _outputs(logits: torch.Tensor, task: TaskConfig) -> np.ndarray:
 
 
 class TorchPredictor:
-    """Frozen evaluation state including train-only preprocessing and label order."""
+    """Run inference with the evaluated weights and training preprocessing.
+
+    Access the predictor through ``search.best_model_`` or ``TorchPredictor.load``.
+    Provide numeric features in the training column order. The CPU predictor
+    applies the fitted scaler. For classification, ``classes_`` gives the
+    original label for each probability column."""
 
     def __init__(self, model, architecture, config, scaler, encoder, metrics, *, portable):
         self.network = model.cpu().eval()
@@ -60,7 +65,7 @@ class TorchPredictor:
         return pred
 
     def predict_proba(self, X) -> np.ndarray:
-        """Return one column per entry in classes_, including both binary classes."""
+        """Return one column per entry in ``classes_``, including both binary classes."""
         if self.encoder is None:
             raise TypeError("predict_proba is only available for classification")
         return self._infer(X)

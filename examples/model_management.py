@@ -1,4 +1,9 @@
-"""Inspect GP/RF predictions, acquisition costs and all four selection rules."""
+"""
+Rank a pool of candidates
+=========================
+
+Inspect GP/RF predictions, acquisition costs and all four selection rules.
+"""
 
 import numpy as np
 
@@ -52,5 +57,11 @@ def main() -> None:
     print("Cost for accuracy 0.8 ± 0.05", UpperConfidenceBound(kappa=2)(-0.8, 0.05, -0.83))
 
 
+# %%
+# Compare rankings
+# ----------------
+#
+# Inspect how often the proposal with the lowest predicted loss also wins under
+# uncertainty-aware selection.
 if __name__ == "__main__":
     main()

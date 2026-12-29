@@ -138,7 +138,25 @@ class ArchitectureSearch:
         *,
         checkpoint_path: str | Path | None = None,
     ) -> ArchitectureSearch:
-        """Start a new search. Omit data for a self-contained evaluator."""
+        """Start a new search and replace any previous run on this instance.
+
+        Parameters
+        ----------
+        X_train, X_val : array-like, optional
+            Training and validation feature matrices with matching columns.
+        y_train, y_val : array-like, optional
+            One target per row. Supply all four arrays together or omit them
+            for a self-contained or previously prepared evaluator.
+        checkpoint_path : path-like, optional
+            Save a trusted local checkpoint at round boundaries for random or
+            assisted search. The parent directory must already exist.
+
+        Returns
+        -------
+        ArchitectureSearch
+            This instance with the archive and termination reason. If every
+            attempt failed, inspect ``history_`` before requesting a model.
+        """
         if checkpoint_path is not None and self.method == "conventional":
             raise ValueError("MEALPY population resumption is unsupported")
         data = (X_train, y_train, X_val, y_val)
@@ -190,26 +208,31 @@ class ArchitectureSearch:
 
     @property
     def archive_(self) -> EvaluationArchive:
+        """Archive of actual attempts in this run. Available after calling ``fit``."""
         if not hasattr(self, "_run"):
             raise RuntimeError("Call fit first")
         return self._run.archive
 
     @property
     def history_(self) -> list[Record]:
+        """List all real attempts in evaluation order, including failed ones."""
         return list(self.archive_)
 
     @property
     def best_architecture_(self):
+        """Canonical specification of the best success, or ``None`` if none succeeded."""
         best = self.archive_.best
         return None if best is None else best.architecture
 
     @property
     def best_score_(self) -> float | None:
+        """Winning validation score in the original metric units, or ``None``."""
         best = self.archive_.best
         return None if best is None else best.score
 
     @property
     def best_model_(self):
+        """Winning predictor. Raise ``RuntimeError`` if no model was retained."""
         if self.archive_.best is None or self._run.best_model is None:
             raise RuntimeError("No successful evaluation with a retained model")
         return self._run.best_model
@@ -267,7 +290,13 @@ class ArchitectureSearch:
         evaluation_budget: int | None = None,
         checkpoint_path: str | Path | None = None,
     ) -> ArchitectureSearch:
-        """Resume a trusted local pickle at a completed batch, optionally raising the cap."""
+        """Resume a trusted local pickle at a completed batch.
+
+        Pass the new **total** attempt limit as ``evaluation_budget``. It may
+        increase but cannot decrease. Set ``checkpoint_path`` to continue
+        writing round snapshots. Loading a pickle can execute arbitrary code,
+        so only load checkpoints you trust.
+        """
         with Path(path).open("rb") as f:
             search = pickle.load(f)
         if not isinstance(search, cls) or search.method == "conventional":

@@ -1,4 +1,9 @@
-"""Inspect the search encoding and construct a network without training it."""
+"""
+Decode and build an MLP
+=======================
+
+Inspect the search encoding and construct a network without training it.
+"""
 
 import numpy as np
 import torch
@@ -46,5 +51,11 @@ def main() -> None:
         assert output.shape == (4, task.output_dim)
 
 
+# %%
+# Read the tensor shapes
+# ----------------------
+#
+# Changing the task metadata changes the output dimension while the decoded hidden
+# layers stay fixed.
 if __name__ == "__main__":
     main()

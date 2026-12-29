@@ -1,4 +1,9 @@
-"""Replace neural training with an integer grid and a known numerical optimum."""
+"""
+Search a discrete grid
+======================
+
+Replace neural training with an integer grid and a known numerical optimum.
+"""
 
 import numpy as np
 from mealpy.swarm_based.PSO import OriginalPSO
@@ -64,5 +69,11 @@ def main() -> None:
     print("Additional metric at that point", best.metrics)
 
 
+# %%
+# Check the returned point
+# ------------------------
+#
+# The best measured point may differ from the known optimum. Its recorded score must
+# equal the minimum observed loss.
 if __name__ == "__main__":
     main()

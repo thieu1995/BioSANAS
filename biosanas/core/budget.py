@@ -11,7 +11,12 @@ def positive(value: int, name: str) -> int:
 
 @dataclass
 class Budget:
-    """Count attempts before entering user code, independent of optimizer epochs."""
+    """Track real attempts independently from optimizer callbacks.
+
+    ``evaluation_budget`` caps all real attempts. Optional ``optimizer_budget``
+    caps objective calls across solves, including duplicate proposals.
+    Prediction, acquisition and fit counters are diagnostics and consume no
+    training attempts."""
 
     evaluation_budget: int
     optimizer_budget: int | None = None
@@ -29,10 +34,12 @@ class Budget:
 
     @property
     def remaining(self) -> int:
+        """Number of real attempts still available."""
         return self.evaluation_budget - self.attempts
 
     @property
     def optimizer_exhausted(self) -> bool:
+        """Whether the global callback limit has been reached."""
         return self.optimizer_budget is not None and self.optimizer_calls >= self.optimizer_budget
 
     def reserve(self) -> None:

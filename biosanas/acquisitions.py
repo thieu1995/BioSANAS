@@ -22,6 +22,7 @@ class PredictedFitness:
     requires_uncertainty = False
 
     def __call__(self, mean, std, best):
+        """Return the predicted signed loss without requiring uncertainty."""
         return mean
 
 
@@ -35,6 +36,7 @@ class _Improvement:
             raise ValueError("xi must be finite and nonnegative")
 
     def configuration(self) -> dict:
+        """Return the nonnegative improvement margin in loss units."""
         return {"xi": self.xi}
 
 
@@ -42,6 +44,11 @@ class ExpectedImprovement(_Improvement):
     """Negative Gaussian expected improvement with improvement margin xi."""
 
     def __call__(self, mean, std, best):
+        """Return negative expected gain beyond ``best - xi``.
+
+        For negligible standard deviation this is the negative positive
+        part of ``best - mean - xi``.
+        """
         sigma = _deviation(std)
         gain = best - mean - self.xi
         if sigma <= _TOL:
@@ -55,6 +62,11 @@ class ProbabilityImprovement(_Improvement):
     """Negative probability of a strict improvement larger than xi."""
 
     def __call__(self, mean, std, best):
+        """Return negative Gaussian probability of loss below ``best - xi``.
+
+        With negligible deviation, return -1 for a strict improvement and
+        zero otherwise.
+        """
         sigma = _deviation(std)
         gain = best - mean - self.xi
         if sigma <= _TOL:
@@ -72,9 +84,11 @@ class _ConfidenceBound:
             raise ValueError("kappa must be finite and nonnegative")
 
     def configuration(self) -> dict:
+        """Return the nonnegative multiplier on predictive standard deviation."""
         return {"kappa": self.kappa}
 
     def __call__(self, mean, std, best):
+        """Subtract ``kappa`` standard deviations from the predicted signed loss."""
         return mean - self.kappa * _deviation(std)
 
 

@@ -1,12 +1,14 @@
 # Acquisition and candidate selection
 
-[API index](README.md) · [Mathematics](../method.md#acquisition-formulas) · [Compare rankings](../../examples/model_management.py)
+[API index](README.md) · [Mathematics](../method.md#acquisition-formulas) · [Compare rankings](https://biosanas.readthedocs.io/en/latest/auto_examples/model_management.html)
 
 An acquisition assigns a scalar cost to each proposal seen by the optimizer.
 A batch policy chooses which cached proposals to train after the solve.
 Use both components in the same search or call them independently.
 
 ## Acquisition calls
+
+[Acquisition and selection reference](https://biosanas.readthedocs.io/en/latest/reference.html#acquisition-and-selection)
 
 Import acquisitions from `biosanas.acquisitions`. Each object is callable
 as `fn(mean, std, best)`. Provide the predicted mean loss, its standard
@@ -61,6 +63,8 @@ print(UpperConfidenceBound(kappa=2)(-0.8, 0.05, -0.83))  # -0.90
 ```
 
 ## Candidate
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.Candidate.html)
 
 `biosanas.Candidate(identifier, features, mean, std, acquisition)` holds
 one transient proposal. The string ID refers to a canonical architecture.
