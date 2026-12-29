@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# BioSANAS experiment outputs
+/results/
+/classification.json
+/classifier.pt
+/search.json
+/history.csv
+/winner.pt
