@@ -1,4 +1,9 @@
-"""Use an instance, a configured class and a factory for conventional NAS."""
+"""
+Connect a MEALPY optimizer
+==========================
+
+Use an instance, a configured class and a factory for conventional NAS.
+"""
 
 from mealpy.swarm_based.GWO import OriginalGWO
 from sklearn.datasets import load_iris
@@ -55,5 +60,11 @@ def main() -> None:
     assert traces[0] == traces[1] == traces[2]
 
 
+# %%
+# Compare proposal order
+# ----------------------
+#
+# With identical parameters and seeds the three forms should produce the same
+# evaluation history.
 if __name__ == "__main__":
     main()

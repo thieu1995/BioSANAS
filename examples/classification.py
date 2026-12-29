@@ -1,6 +1,8 @@
-"""Search a binary classifier, inspect the real archive and reload its weights.
+"""
+Search for a binary classifier
+==============================
 
-Run with python examples/classification.py --output-dir results/binary
+Search a binary classifier, inspect the real archive and reload its weights.
 """
 
 import argparse
@@ -91,7 +93,14 @@ def main(output_dir: Path) -> None:
     )
 
 
+# %%
+# Inspect the output directory
+# ----------------------------
+#
+# Run the search to write the predictor, JSON report and CSV history. In a notebook
+# these files go under results/binary.
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("results/binary"))
-    main(parser.parse_args().output_dir)
+    # In a notebook the kernel owns the command line. Use the default output directory.
+    main(parser.parse_args([] if "__file__" not in globals() else None).output_dir)

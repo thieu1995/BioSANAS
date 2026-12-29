@@ -1,4 +1,9 @@
-"""Resume an assisted search from a completed batch and audit the attempt count."""
+"""
+Resume a search safely
+======================
+
+Resume an assisted search from a completed batch and audit the attempt count.
+"""
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,5 +46,11 @@ def main() -> None:
         continued.save(Path(directory) / "predictor.pt")
 
 
+# %%
+# Verify recovery
+# ---------------
+#
+# The resumed run has seven total attempts. Compare its first five records to the
+# original search.
 if __name__ == "__main__":
     main()

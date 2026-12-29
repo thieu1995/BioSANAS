@@ -1,8 +1,10 @@
 # Optimizers and surrogates
 
-[API index](README.md) · [Optimizer example](../../examples/custom_optimizer.py) · [Surrogate example](../../examples/model_management.py)
+[API index](README.md) · [Optimizer example](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_optimizer.html) · [Surrogate example](https://biosanas.readthedocs.io/en/latest/auto_examples/model_management.html)
 
 ## MealpyAdapter
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.optimizers.MealpyAdapter.html)
 
 `biosanas.optimizers.MealpyAdapter(optimizer, **kwargs)` wraps a configured
 MEALPY instance or calls a class or factory with the supplied keyword
@@ -47,7 +49,9 @@ print("Best measured cost and inputs", min(observations, key=lambda pair: pair[0
 
 ## GaussianProcessSurrogate
 
-`biosanas.surrogates.GaussianProcessSurrogate(*, scale_features=False, normalize_y=True, random_state=0, alpha=1e-6, kernel=None, **kwargs)`
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.surrogates.GaussianProcessSurrogate.html)
+
+`GaussianProcessSurrogate`
 uses scikit-learn GaussianProcessRegressor. The default is a Matérn kernel
 with fixed length scale one and smoothness 2.5. `alpha` adds diagonal noise.
 Supply a kernel with trainable bounds to allow kernel parameter optimization.
@@ -56,7 +60,9 @@ conditional on the chosen kernel, hyperparameters and noise model.
 
 ## RandomForestSurrogate
 
-`biosanas.surrogates.RandomForestSurrogate(*, n_estimators=64, scale_features=False, normalize_y=True, random_state=0, **kwargs)`
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.surrogates.RandomForestSurrogate.html)
+
+`RandomForestSurrogate`
 uses scikit-learn RandomForestRegressor. Use at least two trees. The
 population standard deviation of tree predictions is an exploration
 heuristic. It can be zero even when the forest is inaccurate.

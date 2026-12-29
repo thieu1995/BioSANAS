@@ -1,8 +1,10 @@
 # Search spaces and architectures
 
-[API index](README.md) · [Inspect a network](../../examples/build_mlp.py) · [Custom spaces](../extensions.md)
+[API index](README.md) · [Inspect a network](https://biosanas.readthedocs.io/en/latest/auto_examples/build_mlp.html) · [Custom spaces](../extensions.md)
 
 ## Layer
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.search_spaces.Layer.html)
 
 `biosanas.search_spaces.Layer(units, activation="relu", dropout=0.0, batch_norm=False)`
 is a frozen specification for one hidden layer. Use a positive integer width,
@@ -10,17 +12,15 @@ a supported activation, dropout in `[0, 1)` and a boolean normalization flag.
 
 ## MLP
 
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.search_spaces.MLP.html)
+
 `biosanas.search_spaces.MLP(layers)` stores a tuple of active `Layer` objects
 in forward order. A single hidden layer requires a one-element tuple, for
 example `MLP((Layer(16),))`. Input and output sizes come from the dataset.
 
 ## MLPSearchSpace
 
-```text
-MLPSearchSpace(n_hidden_layers=(1, 3), hidden_units=(16, 128),
-               activations=("relu", "gelu", "tanh"), dropout=(0.0, 0.5),
-               batch_normalization=True)
-```
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.search_spaces.MLPSearchSpace.html)
 
 Depth and width are inclusive positive integer pairs. A fixed value uses equal
 bounds. Choose a nonempty, unique subset of `relu`, `gelu`, `tanh`, `silu`,
@@ -62,12 +62,16 @@ zero. See [encoding and identity](../method.md#one-observation-per-canonical-arc
 
 ## TaskConfig
 
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.architectures.TaskConfig.html)
+
 `biosanas.architectures.TaskConfig(input_dim, n_classes=0)` holds dataset
 dimensions. Use positive `input_dim` and zero, two or more classes.
 `output_dim` equals one for regression and binary classification and equals
 the class count for multiclass problems. The evaluator infers these values.
 
 ## MLPBuilder
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.architectures.MLPBuilder.html)
 
 `biosanas.architectures.MLPBuilder().build(architecture, task_config)` returns
 a fresh `torch.nn.Sequential`. Each block applies linear transformation,

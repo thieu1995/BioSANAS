@@ -18,7 +18,10 @@ _ACTIVATIONS = {
 
 @dataclass(frozen=True)
 class TaskConfig:
-    """One output for regression/binary logits, K logits for K > 2 classes."""
+    """Specify the feature count and target type for network construction.
+
+    ``input_dim`` counts input columns. Set ``n_classes`` to zero for regression,
+    two for binary classification or the number of multiclass labels."""
 
     input_dim: int
     n_classes: int = 0
@@ -29,6 +32,7 @@ class TaskConfig:
 
     @property
     def output_dim(self) -> int:
+        """One output for regression or binary logits, one per class otherwise."""
         return self.n_classes if self.n_classes > 2 else 1
 
 
@@ -36,6 +40,12 @@ class MLPBuilder:
     """Construct a network with raw output units for numerically stable losses."""
 
     def build(self, architecture: MLP, task_config: TaskConfig) -> nn.Sequential:
+        """Return a new sequential network ending with a linear output layer.
+
+        Pass a validated MLP and task metadata. The output tensor has shape
+        ``(batch_size, task_config.output_dim)``. The evaluator handles
+        probability conversion after computing the loss.
+        """
         modules = []
         width = task_config.input_dim
         if not architecture.layers:

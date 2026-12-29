@@ -2,17 +2,30 @@
 
 **Bio-inspired Surrogate-Assisted Neural Architecture Search**
 
-[![CI](https://github.com/thieu1995/BioSANAS/actions/workflows/ci.yml/badge.svg)](https://github.com/thieu1995/BioSANAS/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/biosanas.svg)](https://pypi.org/project/biosanas/)
-[![Python](https://img.shields.io/pypi/pyversions/biosanas.svg)](https://pypi.org/project/biosanas/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/thieu1995/BioSANAS/blob/main/LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/thieu1995/BioSANAS?logo=github)](https://github.com/thieu1995/BioSANAS/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/thieu1995/BioSANAS)](https://github.com/thieu1995/BioSANAS/releases)
+[![PyPI](https://img.shields.io/pypi/v/biosanas?logo=pypi&logoColor=white)](https://pypi.org/project/biosanas/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/biosanas/)
+[![PyPI format](https://img.shields.io/pypi/format/biosanas)](https://pypi.org/project/biosanas/#files)
+[![GitHub release downloads](https://img.shields.io/github/downloads/thieu1995/BioSANAS/total?logo=github&label=release%20downloads)](https://github.com/thieu1995/BioSANAS/releases/latest)
+[![MIT license](https://img.shields.io/github/license/thieu1995/BioSANAS)](https://github.com/thieu1995/BioSANAS/blob/main/LICENSE)
 
-[User guide](https://github.com/thieu1995/BioSANAS/blob/main/docs/README.md) ·
-[API reference](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/README.md) ·
-[Examples](https://github.com/thieu1995/BioSANAS/tree/main/examples) ·
-[Benchmarks](https://github.com/thieu1995/BioSANAS/blob/main/docs/experiments.md) ·
-[Releases](https://github.com/thieu1995/BioSANAS/releases) ·
-[Issues](https://github.com/thieu1995/BioSANAS/issues)
+[![CI](https://github.com/thieu1995/BioSANAS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thieu1995/BioSANAS/actions/workflows/ci.yml)
+[![Release workflow](https://github.com/thieu1995/BioSANAS/actions/workflows/release.yml/badge.svg)](https://github.com/thieu1995/BioSANAS/actions/workflows/release.yml)
+[![Read the Docs](https://readthedocs.org/projects/biosanas/badge/?version=latest)](https://biosanas.readthedocs.io/en/latest/)
+[![PyTorch MLP](https://img.shields.io/badge/PyTorch-MLP-EE4C2C?logo=pytorch&logoColor=white)](https://biosanas.readthedocs.io/en/latest/generated/biosanas.architectures.MLPBuilder.html)
+[![Jupyter examples](https://img.shields.io/badge/examples-15-00666c?logo=jupyter&logoColor=white)](https://biosanas.readthedocs.io/en/latest/auto_examples/index.html)
+[![Open issues](https://img.shields.io/github/issues/thieu1995/BioSANAS)](https://github.com/thieu1995/BioSANAS/issues)
+[![Stars](https://img.shields.io/github/stars/thieu1995/BioSANAS?logo=github)](https://github.com/thieu1995/BioSANAS/stargazers)
+[![Cite this software](https://img.shields.io/badge/cite-CITATION.cff-6750a4?logo=googlescholar&logoColor=white)](https://github.com/thieu1995/BioSANAS/blob/main/CITATION.cff)
+
+[📘 Documentation](https://biosanas.readthedocs.io/en/latest/) ·
+[🚀 First search](https://biosanas.readthedocs.io/en/latest/tutorial.html) ·
+[🧩 API reference](https://biosanas.readthedocs.io/en/latest/reference.html) ·
+[📓 Examples](https://biosanas.readthedocs.io/en/latest/auto_examples/index.html) ·
+[📊 Benchmarks](https://biosanas.readthedocs.io/en/latest/experiments.html) ·
+[📝 Changelog](https://biosanas.readthedocs.io/en/latest/changelog.html) ·
+[🤝 Contribute](https://github.com/thieu1995/BioSANAS/blob/main/CONTRIBUTING.md)
 
 BioSANAS searches for neural architectures under a limit on training runs.
 A surrogate learns from real validation scores and screens new designs before
@@ -20,9 +33,9 @@ you train them. Only a trained and evaluated architecture can win.
 
 Version **0.1.0** provides a PyTorch MLP backend for numeric tabular features,
 binary or multiclass classification and single-output regression. The search
-engine also supports [custom spaces and evaluators](https://github.com/thieu1995/BioSANAS/blob/main/docs/extensions.md).
+engine also supports [custom spaces and evaluators](https://biosanas.readthedocs.io/en/latest/extensions.html).
 
-## Install
+## 📦 Install
 
 Use a virtual environment with Python 3.10 or later. For a particular GPU
 runtime, install the appropriate [PyTorch build](https://pytorch.org/get-started/locally/)
@@ -41,7 +54,7 @@ python -m pip install -e ".[dev]"
 python examples/classification.py
 ```
 
-## Find a classifier in eight training attempts
+## 🚀 Find a classifier in eight training attempts
 
 This example reserves a test split before the search. The first four training
 runs initialize the Gaussian process. Two rounds can then train two proposals
@@ -103,7 +116,7 @@ print("Costs", search.get_results()["counts"])
 For this configuration, expect eight attempts, two surrogate fits and up to
 64 PSO callbacks in the two rounds. Duplicate proposals can reduce the
 prediction count. A failed training attempt still uses one unit of budget.
-Read the [worked tutorial](https://github.com/thieu1995/BioSANAS/blob/main/docs/tutorial.md)
+Read the [worked tutorial](https://biosanas.readthedocs.io/en/latest/tutorial.html)
 for how to diagnose failures and interpret the archive.
 
 ### Predict, evaluate and reload
@@ -129,7 +142,7 @@ print("Column order", model.classes_)
 print("Probabilities", model.predict_proba(X_test[:3]))
 ```
 
-## Choose a search method
+## 🧭 Choose a search method
 
 Omit the optimizer for random sampling. Supply an optimizer for conventional
 NAS and add a surrogate for assisted NAS. This example reuses the training and
@@ -153,11 +166,11 @@ for run in (random_search, conventional, search):
 
 | Method | How a proposal gets evaluated | Runnable comparison |
 | --- | --- | --- |
-| Random | Draw and train a new architecture | [Four matched runs](https://github.com/thieu1995/BioSANAS/blob/main/examples/compare.py) |
-| Conventional | MEALPY minimizes the signed real score, reusing cached evaluations | [Instance, class and factory](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_optimizer.py) |
-| Assisted | Each round fits to the successful archive, runs a fresh MEALPY solve and trains selected proposals | [Classification walkthrough](https://github.com/thieu1995/BioSANAS/blob/main/examples/classification.py) |
+| Random | Draw and train a new architecture | [Four matched runs](https://biosanas.readthedocs.io/en/latest/auto_examples/compare.html) |
+| Conventional | MEALPY minimizes the signed real score, reusing cached evaluations | [Instance, class and factory](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_optimizer.html) |
+| Assisted | Each round fits to the successful archive, runs a fresh MEALPY solve and trains selected proposals | [Classification walkthrough](https://biosanas.readthedocs.io/en/latest/auto_examples/classification.html) |
 
-## Switch to regression and a random forest
+## 📉 Switch to regression and a random forest
 
 This independent example minimizes RMSE. The lower confidence bound favors
 promising or uncertain designs. The diversity strategy chooses distinct
@@ -201,7 +214,7 @@ print("Validation RMSE", regressor.best_score_)
 print("Predictions in original units", 100 * regressor.predict(val[:3]))
 ```
 
-## Inspect the classes directly
+## 🔬 Inspect the classes directly
 
 You can build an MLP or fit a surrogate independently of the optimizer. The
 unit-cube representation serves MEALPY. The feature vector uses activity masks
@@ -233,14 +246,21 @@ print("Predicted loss", mu[0], "uncertainty", sigma[0], "PI cost", cost)
 
 ### API by task
 
+The [Python reference](https://biosanas.readthedocs.io/en/latest/reference.html) is generated from
+docstrings. Open [ArchitectureSearch.fit](https://biosanas.readthedocs.io/en/latest/generated/biosanas.ArchitectureSearch.html#biosanas.ArchitectureSearch.fit)
+for the training inputs, [TorchEvaluator](https://biosanas.readthedocs.io/en/latest/generated/biosanas.evaluators.TorchEvaluator.html)
+for defaults and [MLPSearchSpace](https://biosanas.readthedocs.io/en/latest/generated/biosanas.search_spaces.MLPSearchSpace.html)
+for encoding rules. The [API recipes](https://biosanas.readthedocs.io/en/latest/api/README.html)
+below show how the components work together.
+
 | Task | Classes and methods |
 | --- | --- |
-| Configure a run and inspect results | [ArchitectureSearch, EvaluationArchive, Record, Budget](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/search.md) |
-| Sample, encode or build a network | [MLPSearchSpace, MLP, Layer, MLPBuilder, TaskConfig](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/architectures.md) |
-| Train, score and predict | [TorchEvaluator, PermetricsAdapter, Evaluation, TorchPredictor](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/evaluation.md) |
-| Configure MEALPY or a surrogate | [MealpyAdapter, GaussianProcessSurrogate, RandomForestSurrogate](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/optimization.md) |
-| Rank and select proposals | [Predicted fitness, EI, PI, LCB, UCB and four selectors](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/selection.md) |
-| Define new components | [Seven extension contracts](https://github.com/thieu1995/BioSANAS/blob/main/docs/extensions.md) |
+| Configure a run and inspect results | [ArchitectureSearch, EvaluationArchive, Record, Budget](https://biosanas.readthedocs.io/en/latest/api/search.html) |
+| Sample, encode or build a network | [MLPSearchSpace, MLP, Layer, MLPBuilder, TaskConfig](https://biosanas.readthedocs.io/en/latest/api/architectures.html) |
+| Train, score and predict | [TorchEvaluator, PermetricsAdapter, Evaluation, TorchPredictor](https://biosanas.readthedocs.io/en/latest/api/evaluation.html) |
+| Configure MEALPY or a surrogate | [MealpyAdapter, GaussianProcessSurrogate, RandomForestSurrogate](https://biosanas.readthedocs.io/en/latest/api/optimization.html) |
+| Rank and select proposals | [Predicted fitness, EI, PI, LCB, UCB and four selectors](https://biosanas.readthedocs.io/en/latest/api/selection.html) |
+| Define new components | [Seven extension contracts](https://biosanas.readthedocs.io/en/latest/extensions.html) |
 
 The optimizer backend is [MEALPY](https://github.com/thieu1995/mealpy).
 [Permetrics](https://github.com/thieu1995/permetrics) computes the configured
@@ -257,26 +277,34 @@ Gaussian processes and random forests.
 
 Names are case-insensitive. `Accuracy`, `ACC`, `F1`, `ROC-AUC` and `LogLoss`
 are recognized aliases. `reporting_metrics` never change the ranking.
-See [metric inputs and constraints](https://github.com/thieu1995/BioSANAS/blob/main/docs/api/evaluation.md#permetricsadapter).
+See [metric inputs and constraints](https://biosanas.readthedocs.io/en/latest/api/evaluation.html#permetricsadapter).
 
-## Runnable examples
+## 📓 Runnable examples
 
-Run these scripts from a checkout. Each script includes comments explaining
-what the main classes do and how to interpret their output.
+Open a lesson to read the walkthrough or download a Python file or Jupyter
+notebook. The [gallery](https://biosanas.readthedocs.io/en/latest/auto_examples/index.html)
+also offers both complete collections as ZIP files. Each example runs on CPU
+with local data. From a checkout, run `python examples/compare.py` to start.
 
-| Script | What you learn |
-| --- | --- |
-| [build_mlp.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/build_mlp.py) | Inspect encodings, inactive layers, logits and shapes |
-| [classification.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/classification.py) | Save, reload and test a binary classifier |
-| [multiclass.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/multiclass.py) | Train a fixed MLP and check probability metrics with string labels |
-| [regression.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/regression.py) | Minimize RMSE with GWO, a forest and a diverse batch |
-| [compare.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/compare.py) | Compare random, conventional, GP and RF runs under the same budget |
-| [custom_optimizer.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_optimizer.py) | Configure MEALPY in three ways and compare proposal order |
-| [model_management.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/model_management.py) | Call both surrogates, five acquisitions and four selectors directly |
-| [checkpoint.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/checkpoint.py) | Increase a budget at a completed batch and verify the original history |
-| [custom_space.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_space.py) | Implement a search space and evaluator without importing PyTorch |
+| Walkthrough | What you learn | Source |
+| --- | --- | --- |
+| [From vector to network](https://biosanas.readthedocs.io/en/latest/auto_examples/build_mlp.html) | Inspect activation masks, layer widths, logits and output shapes | [build_mlp.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/build_mlp.py) |
+| [Binary classification](https://biosanas.readthedocs.io/en/latest/auto_examples/classification.html) | Run PSO with a GP and EI, then save and reload the winner | [classification.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/classification.py) |
+| [Multiclass probabilities](https://biosanas.readthedocs.io/en/latest/auto_examples/multiclass.html) | Match class names to columns and check Permetrics scores | [multiclass.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/multiclass.py) |
+| [Regression with GWO](https://biosanas.readthedocs.io/en/latest/auto_examples/regression.html) | Combine a random forest, lower confidence bound and diverse batches | [regression.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/regression.py) |
+| [Incomplete feature tables](https://biosanas.readthedocs.io/en/latest/auto_examples/missing_values.html) | Fit an imputer before a random search and reuse it on new rows | [missing_values.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/missing_values.py) |
+| [Compare four workflows](https://biosanas.readthedocs.io/en/latest/auto_examples/compare.html) | Hold the data and budget fixed across random, PSO, GP and RF runs | [compare.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/compare.py) |
+| [MEALPY inputs](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_optimizer.html) | Pass an optimizer instance, a class or a factory | [custom_optimizer.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_optimizer.py) |
+| [Candidate ranking](https://biosanas.readthedocs.io/en/latest/auto_examples/model_management.html) | Call two surrogates, five acquisitions and four selectors directly | [model_management.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/model_management.py) |
+| [Recover a run](https://biosanas.readthedocs.io/en/latest/auto_examples/checkpoint.html) | Resume at a completed batch and check the original history | [checkpoint.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/checkpoint.py) |
+| [Analyze exported results](https://biosanas.readthedocs.io/en/latest/auto_examples/analyze_results.html) | Join CSV and JSON records to recover the validation curve and winning model size | [analyze_results.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/analyze_results.py) |
+| [Failures and exhaustion](https://biosanas.readthedocs.io/en/latest/auto_examples/audit_budget.html) | Inspect a failed evaluation, unique IDs and the surrogate training set | [audit_budget.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/audit_budget.py) |
+| [Custom search domain](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_space.html) | Implement a grid and evaluator without neural training | [custom_space.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_space.py) |
+| [Custom MLP builder](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_builder.html) | Use a PyTorch builder with layer normalization and the standard evaluator | [custom_builder.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_builder.py) |
+| [Deterministic surrogate](https://biosanas.readthedocs.io/en/latest/auto_examples/deterministic_surrogate.html) | Wrap Ridge and select by predicted fitness without uncertainty | [deterministic_surrogate.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/deterministic_surrogate.py) |
+| [Custom batch selection](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_selection.html) | Reserve a batch slot for exploration and handle the last partial batch | [custom_selection.py](https://github.com/thieu1995/BioSANAS/blob/main/examples/custom_selection.py) |
 
-## Reproducible experiments
+## 🧪 Reproducible experiments
 
 ```sh
 python benchmarks/run.py --dataset breast_cancer --method all \
@@ -287,24 +315,24 @@ python benchmarks/run.py --dataset breast_cancer --method all \
 The [benchmark runner](https://github.com/thieu1995/BioSANAS/blob/main/benchmarks/run.py)
 records split indices, independent trial seeds, package versions, timings and
 best-so-far curves. Compare methods at the same real attempt counts. Reserve
-`--evaluate-test` for the final protocol. The [SLURM guide](https://github.com/thieu1995/BioSANAS/blob/main/docs/experiments.md)
+`--evaluate-test` for the final protocol. The [SLURM guide](https://biosanas.readthedocs.io/en/latest/experiments.html)
 covers independent job arrays. Deterministic mode is enabled by default.
 Results may differ across devices, builds and package versions.
 
-## Scope and roadmap
+## 🗺️ Scope and roadmap
 
 BioSANAS 0.1.0 evaluates one objective and one architecture at a time.
 Training settings stay fixed per evaluator. Only the MLP backend ships with
 model serialization. Recovery is supported between completed rounds for
 random and assisted searches. A conventional solve cannot resume its population.
 Surrogate overhead and noisy predictions can reduce the benefit of screening.
-See [the algorithm and its limits](https://github.com/thieu1995/BioSANAS/blob/main/docs/method.md).
+See [the algorithm and its limits](https://biosanas.readthedocs.io/en/latest/method.html).
 
 Future work includes adaptive model management, additional surrogates,
 multiple objectives, variable fidelity, parallel evaluation and additional
 network families.
 
-## Contributing, license and citation
+## 🤝 Contributing, license and citation
 
 Read the [contributor guide](https://github.com/thieu1995/BioSANAS/blob/main/CONTRIBUTING.md)
 and [changelog](https://github.com/thieu1995/BioSANAS/blob/main/CHANGELOG.md).

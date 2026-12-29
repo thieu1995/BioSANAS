@@ -1,4 +1,9 @@
-"""Compare random, conventional and two assisted workflows at equal real budgets."""
+"""
+Compare four search workflows
+=============================
+
+Compare random, conventional and two assisted workflows at equal real budgets.
+"""
 
 from mealpy.swarm_based.PSO import OriginalPSO
 from sklearn.datasets import load_iris
@@ -55,5 +60,11 @@ def main() -> None:
     # For conclusions about efficiency use repeated paired trials in benchmarks/run.py.
 
 
+# %%
+# Compare the same number of attempts
+# -----------------------------------
+#
+# For each method, read the last element of the curve for final cross-entropy. Use
+# multiple independent trials for research comparisons.
 if __name__ == "__main__":
     main()

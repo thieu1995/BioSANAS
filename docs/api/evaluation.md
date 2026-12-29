@@ -1,16 +1,10 @@
 # Evaluation and inference
 
-[API index](README.md) · [Direct training](../../examples/multiclass.py) · [End-to-end classification](../../examples/classification.py)
+[API index](README.md) · [Direct training](https://biosanas.readthedocs.io/en/latest/auto_examples/multiclass.html) · [End-to-end classification](https://biosanas.readthedocs.io/en/latest/auto_examples/classification.html)
 
 ## TorchEvaluator
 
-```text
-TorchEvaluator(task, metric=None, *, reporting_metrics=(), epochs=20,
-               batch_size=32, learning_rate=0.001, weight_decay=0.0,
-               optimizer="adam", loss=None, patience=None, seed=None,
-               deterministic=True, device="auto", measure_inference=False,
-               builder=None)
-```
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.evaluators.TorchEvaluator.html)
 
 Import from `biosanas.evaluators`. One evaluator defines a fixed training
 protocol shared by all architectures in a search.
@@ -70,6 +64,8 @@ with the corresponding architecture, error and seed.
 
 ## Evaluation
 
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.Evaluation.html)
+
 `biosanas.Evaluation(score, metrics={}, model=None, parameters=None, training_seconds=None, inference_seconds=None, epochs=None)`
 is a successful real result. Each instance gets its own metrics dictionary.
 `score` is the original objective, `metrics` contains only additional scores,
@@ -78,6 +74,8 @@ evaluators can return `Evaluation(score=...)` alone. Raise an exception for
 failed evaluations.
 
 ## PermetricsAdapter
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.metrics.PermetricsAdapter.html)
 
 `biosanas.metrics.PermetricsAdapter(task, metric, reporting_metrics=())`
 validates task compatibility and queries Permetrics for `direction`.
@@ -111,6 +109,8 @@ assert scores["F1S"] == run.metrics["F1S"]
 ```
 
 ## TorchPredictor
+
+[Signature and docstring](https://biosanas.readthedocs.io/en/latest/generated/biosanas.prediction.TorchPredictor.html)
 
 Get a `biosanas.prediction.TorchPredictor` from `run.model`, `search.best_model_`
 or `TorchPredictor.load(path)`. It holds the selected network in evaluation

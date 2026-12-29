@@ -1,4 +1,9 @@
-"""Minimize validation RMSE with a random forest and diverse batches."""
+"""
+Minimize regression error
+=========================
+
+Minimize validation RMSE with a random forest and diverse batches.
+"""
 
 from mealpy.swarm_based.GWO import OriginalGWO
 from sklearn.datasets import make_regression
@@ -57,5 +62,11 @@ def main() -> None:
     print("First three predictions in original units", 100 * search.predict(X_test[:3]))
 
 
+# %%
+# Interpret the units
+# -------------------
+#
+# The printed prediction vector restores the original scale. The reported validation
+# RMSE uses the scaled targets.
 if __name__ == "__main__":
     main()

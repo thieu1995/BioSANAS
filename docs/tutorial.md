@@ -1,6 +1,6 @@
 # Your first architecture search
 
-[Guide](README.md) · [API](api/README.md) · [Complete binary example](../examples/classification.py)
+[Guide](README.md) · [API](api/README.md) · [Complete binary example](https://biosanas.readthedocs.io/en/latest/auto_examples/classification.html)
 
 Work through these blocks in order in one Python session. We will train a
 three-class classifier in six attempts, check which architecture won and use
@@ -136,7 +136,7 @@ print("Test metrics", model.evaluate(X_test, y_test))
 ```
 
 A `.pt` predictor is for inference. To continue a search, use a separate
-[trusted checkpoint](../examples/checkpoint.py). Do not tune settings on the
+[trusted checkpoint](https://biosanas.readthedocs.io/en/latest/auto_examples/checkpoint.html). Do not tune settings on the
 test score.
 
 ## Troubleshooting

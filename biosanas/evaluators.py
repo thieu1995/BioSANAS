@@ -62,8 +62,21 @@ class TorchEvaluator:
     ----------
     task : {"classification", "regression"}
         Classification infers binary or multiclass from training labels.
-    metric, reporting_metrics : str, sequence of str
-        Permetrics objective and independent report names.
+    metric : str, optional
+        Permetrics validation objective. Defaults to AS for classification
+        and RMSE for regression.
+    reporting_metrics : sequence of str
+        Additional distinct metrics excluded from selection.
+    epochs : int
+        Maximum number of passes over the training split per attempt.
+    batch_size : int
+        Mini-batch size of at least two.
+    learning_rate : float
+        Positive step size for the training optimizer.
+    weight_decay : float
+        Nonnegative penalty passed to the training optimizer.
+    optimizer : {"adam", "adamw", "sgd"}
+        PyTorch optimizer for network weights.
     patience : int or None
         Stop after this many epochs without lower validation loss and restore
         the lowest-loss epoch. None evaluates the last epoch.
@@ -72,6 +85,13 @@ class TorchEvaluator:
         accepts "mae" and "huber".
     seed : int or None
         Default standalone seed, or override the base evaluation seed in a search.
+    deterministic : bool
+        Request deterministic PyTorch operations during each attempt.
+    device : str
+        Use ``"auto"`` for CUDA when available and CPU otherwise. Explicit
+        choices include ``"cpu"`` and a visible CUDA device.
+    measure_inference : bool
+        Record elapsed inference time on the validation split.
     builder : BaseArchitectureBuilder or None
         Creates a module mapping float32 features to a matrix of raw outputs.
     """
@@ -137,6 +157,7 @@ class TorchEvaluator:
 
     @property
     def requires_data(self) -> bool:
+        """Whether training and validation arrays still need to be supplied."""
         return not hasattr(self, "_train_y")
 
     def configuration(self) -> dict:
@@ -164,7 +185,12 @@ class TorchEvaluator:
         }
 
     def prepare(self, X_train, y_train, X_val, y_val) -> TorchEvaluator:
-        """Fit preprocessing on training data only and validate both splits."""
+        """Validate the splits, fit training preprocessing and return this evaluator.
+
+        Pass finite numeric matrices with matching columns and one-dimensional
+        targets. Each split needs at least two rows. Validation classes must
+        occur in training. Probability metrics need every class in validation.
+        """
         X, y = check_X_y(X_train, y_train, dtype=np.float32, ensure_min_samples=2)
         V, t = check_X_y(X_val, y_val, dtype=np.float32, ensure_min_samples=2)
         scaler = StandardScaler().fit(X)
@@ -236,7 +262,15 @@ class TorchEvaluator:
         return _epoch
 
     def evaluate(self, architecture, *, seed: int | None = None) -> Evaluation:
-        """Return the actual evaluated weights. Exceptions are charged by the engine."""
+        """Train one fresh model on the prepared splits.
+
+        Returns
+        -------
+        Evaluation
+            Validation score, reporting metrics, selected predictor, parameter
+            count, epochs and timings. A standalone call requires ``prepare``.
+            Search records exceptions as failed attempts against its budget.
+        """
         if self.requires_data:
             raise RuntimeError("Call prepare with train and validation data first")
         if seed is None:

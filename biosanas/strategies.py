@@ -14,6 +14,7 @@ class AcquisitionSelection:
     requires_uncertainty = False
 
     def select(self, candidates: Sequence[Candidate], count: int) -> list[str]:
+        """Return up to ``count`` candidate IDs in ascending acquisition order."""
         return [c.identifier for c in sorted(candidates, key=attrgetter("acquisition"))[:count]]
 
 
@@ -23,6 +24,7 @@ class BestPredicted:
     requires_uncertainty = False
 
     def select(self, candidates: Sequence[Candidate], count: int) -> list[str]:
+        """Return up to ``count`` IDs ordered by increasing predicted loss."""
         return [c.identifier for c in sorted(candidates, key=attrgetter("mean"))[:count]]
 
 
@@ -32,6 +34,7 @@ class MostUncertain:
     requires_uncertainty = True
 
     def select(self, candidates: Sequence[Candidate], count: int) -> list[str]:
+        """Return up to ``count`` IDs by decreasing spread. All candidates need a std."""
         if any(c.std is None for c in candidates):
             raise ValueError("Uncertainty required for MostUncertain")
         return [
@@ -45,6 +48,7 @@ class DiverseSelection:
     requires_uncertainty = False
 
     def select(self, candidates: Sequence[Candidate], count: int) -> list[str]:
+        """Pick up to ``count`` IDs by greedy maximin Euclidean feature distance."""
         if not candidates or count <= 0:
             return []
         pool = sorted(candidates, key=attrgetter("acquisition"))

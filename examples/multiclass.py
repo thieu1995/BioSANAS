@@ -1,4 +1,9 @@
-"""Train one three-class MLP directly and audit its metrics with Permetrics."""
+"""
+Score multiclass probabilities
+==============================
+
+Train one three-class MLP directly and audit its metrics with Permetrics.
+"""
 
 import numpy as np
 from sklearn.datasets import load_iris
@@ -44,5 +49,11 @@ def main() -> None:
     print("Validation metrics", scores, "direction for CEL", metrics.direction)
 
 
+# %%
+# Check the probability columns
+# -----------------------------
+#
+# Follow the original string labels through the encoder. The probabilities in each
+# row sum to one.
 if __name__ == "__main__":
     main()

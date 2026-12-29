@@ -35,7 +35,14 @@ def architecture_id(architecture: Any) -> str:
 
 @dataclass(frozen=True)
 class Record:
-    """Real observation or failed attempt. No predicted values are stored."""
+    """Real observation or failed attempt in evaluation order.
+
+    The canonical ``architecture``, its ``identifier`` and unit-cube ``solution``
+    refer to the same design. Each attempt records its iteration, seed and
+    elapsed duration in seconds. A success stores the original ``score``,
+    signed ``fitness`` to minimize and additional ``metrics``. A failure stores
+    ``error`` and leaves both objective fields empty. ``best_so_far`` tracks the
+    incumbent in original units after this attempt."""
 
     identifier: str
     solution: tuple[float, ...]
@@ -56,7 +63,11 @@ class Record:
 
 
 class EvaluationArchive:
-    """Store each architecture once, failures included. Lower fitness is better."""
+    """Store each architecture once, failures included.
+
+    Set ``direction`` to ``"max"`` to negate scores or ``"min"`` to keep them.
+    Iterate over records in insertion order and access ``best`` for the first
+    record with the lowest fitness, or ``None`` before any success."""
 
     def __init__(self, direction: Direction):
         if direction not in ("min", "max"):
@@ -124,7 +135,11 @@ class EvaluationArchive:
         return record
 
     def training_data(self, space: BaseSearchSpace) -> tuple[np.ndarray, np.ndarray]:
-        """Collect successful, signed observations only."""
+        """Return a feature matrix and a one-dimensional vector of signed losses.
+
+        Each row represents one successful attempt. Raise ``ValueError`` if
+        no attempts succeeded or the space produces invalid features.
+        """
         observations = [record for record in self if record.status == "success"]
         if not observations:
             raise ValueError("No successful evaluations")

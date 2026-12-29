@@ -48,6 +48,7 @@ class MealpyAdapter:
         deepcopy(self.prototype).solve(problem, mode="single", seed=seed)
 
     def configuration(self) -> dict:
+        """Return the prototype class and MEALPY parameters for the run report."""
         return {
             "class": type(self.prototype).__name__,
             "parameters": self.prototype.get_parameters(),

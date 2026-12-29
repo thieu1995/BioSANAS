@@ -1,9 +1,9 @@
 # Extending BioSANAS
 
-The public contracts live in [interfaces.py](../biosanas/interfaces.py) and
+The public contracts live in [interfaces.py](https://github.com/thieu1995/BioSANAS/blob/main/biosanas/interfaces.py) and
 are re-exported by `biosanas`. Only `BaseSearchSpace` needs subclassing to
 inherit default implementations. The other contracts are structural Python
-protocols. See [the grid example](../examples/custom_space.py) for a complete
+protocols. See [the grid example](https://biosanas.readthedocs.io/en/latest/auto_examples/custom_space.html) for a complete
 search without a neural network backend.
 
 ## Define a domain and a real evaluation
