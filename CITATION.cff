@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the BioSANAS software version used for your experiment."
+type: software
+title: "BioSANAS: Bio-inspired Surrogate-Assisted Neural Architecture Search"
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/thieu1995/BioSANAS"
+authors:
+  - family-names: Nguyen
+    given-names: Van Thieu
